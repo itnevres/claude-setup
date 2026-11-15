@@ -44,6 +44,7 @@ export const register: Register = on => {
     const color =
       n >= RED_CALLS ? 'red' : n >= AMBER_CALLS || tokens >= AMBER_TOKENS ? 'yellow' : undefined
     const { Box, Text } = $.ui.resolve(e)
+    const rest = await next(e) // keep other mods' bands (delegate-chain button)
     const parts = [
       `$${u.cost.usd.toFixed(2)}`,
       l && `last $${l.usd.toFixed(2)}`,

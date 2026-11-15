@@ -17,3 +17,4 @@ My custom Claude Code setup. `~/.claude` is this repo (allowlist `.gitignore`), 
 git clone https://github.com/itnevres/claude-setup ~/.claude   # or into a non-empty ~/.claude: git init, add remote, checkout
 ```
 Then fix the `local-mods` marketplace path in `settings.json` to your home dir. Install `rtk`, `gh`, `codex`, `opencode` for the hooks/skills that use them. Secrets (API keys, `.credentials.json`) are never committed.
+

@@ -1,0 +1,25 @@
+# allowlist: ignore everything, then re-include the custom setup
+/*
+!/.gitignore
+!/README.md
+!/sync-setup.sh
+!/CLAUDE.md
+!/settings.json
+!/output-styles/
+!/docs/
+!/skills/
+!/dev-mods/
+# inside skills: only custom ones (not synced/ or backups)
+/skills/*
+!/skills/delegate/
+!/skills/offload/
+!/skills/prepare-next-session/
+# runtime state / caches
+__pycache__/
+*.pyc
+*.bak
+*.bak-*
+hops.jsonl
+jobs.jsonl
+chain_state.json
+node_modules/

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "openrouter": {
+      "models": {
+        "nvidia/nemotron-3.5-super-vl:free": {
+          "name": "nvidia/nemotron-3.5-super-vl:free"
+        },
+        "nvidia/nemotron-3-ultra-550b-a55b:free": {
+          "name": "nvidia/nemotron-3-ultra-550b-a55b:free"
+        },
+        "nvidia/nemotron-3.5-lightning:free": {
+          "name": "nvidia/nemotron-3.5-lightning:free"
+        },
+        "dots-studio/dots-3-note-preview:free": {
+          "name": "dots-studio/dots-3-note-preview:free"
+        },
+        "cohere/north-mini-code:free": {
+          "name": "cohere/north-mini-code:free"
+        },
+        "recursive/flint-v1.0:free": {
+          "name": "recursive/flint-v1.0:free"
+        },
+        "google/gemma-4-26b-a4b-it:free": {
+          "name": "google/gemma-4-26b-a4b-it:free"
+        },
+        "xingchen-agi/xing4.0-29b-a4b:free": {
+          "name": "xingchen-agi/xing4.0-29b-a4b:free"
+        },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+          "name": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+        },
+        "thinkingmachines/inkling-2-small:free": {
+          "name": "thinkingmachines/inkling-2-small:free"
+        },
+        "inclusionai/ling-3.2-flash:free": {
+          "name": "inclusionai/ling-3.2-flash:free"
+        },
+        "particle-ai/particle-1:free": {
+          "name": "particle-ai/particle-1:free"
+        },
+        "baidu/ernie-5.5-flash-preview:free": {
+          "name": "baidu/ernie-5.5-flash-preview:free"
+        },
+        "google/gemma-4-31b-it:free": {
+          "name": "google/gemma-4-31b-it:free"
+        }
+      }
+    }
+  },
+  "permission": {
+    "edit": "allow",
+    "read": "allow",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "external_directory": "deny",
+    "shell": {
+      "*": "deny",
+      "python -m unittest*": "allow",
+      "python -m pytest*": "allow",
+      "pytest*": "allow",
+      "npm test*": "allow",
+      "npm run test*": "allow",
+      "npx vitest*": "allow",
+      "npx jest*": "allow",
+      "cargo test*": "allow",
+      "go test*": "allow",
+      "dotnet test*": "allow",
+      "git diff*": "allow",
+      "git status*": "allow",
+      "git log*": "allow",
+      "npx tsc*": "allow"
+    }
+  }
+}

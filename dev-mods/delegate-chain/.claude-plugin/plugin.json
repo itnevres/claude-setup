@@ -1,0 +1,1 @@
+{ "name": "delegate-chain", "version": "0.1.0", "description": "Side pane: running chain.py jobs, last RESULT lines, per-model success, dead models and pool cooldowns.", "types": "./types/index.d.ts" }

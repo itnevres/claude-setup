@@ -1,0 +1,1 @@
+{ "name": "session-budget", "version": "0.1.0", "description": "Band above the prompt: tool calls and context size; amber at 150 calls or 200k tokens, red at 200 calls.", "types": "./types/index.d.ts" }

@@ -1,0 +1,112 @@
+{
+  "env": {
+    "SG_AGENTIC_MODEL": "sonnet",
+    "ENABLE_COMMIT_REVIEW": "0"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npx tsc --noEmit)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": false,
+    "vercel@claude-plugins-official": false,
+    "security-guidance@claude-plugins-official": true,
+    "playwright@claude-plugins-official": false,
+    "claude-code-setup@claude-plugins-official": false,
+    "caveman@caveman": false,
+    "context7@claude-plugins-official": false,
+    "github@claude-plugins-official": false,
+    "supabase@claude-plugins-official": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "ponytail@ponytail": true,
+    "commit-commands@claude-plugins-official": true,
+    "session-budget@local-mods": true,
+    "delegate-chain@local-mods": true,
+    "dispatch-guards@local-mods": true
+  },
+  "extraKnownMarketplaces": {
+    "caveman": {
+      "source": {
+        "source": "github",
+        "repo": "JuliusBrussee/caveman"
+      }
+    },
+    "ui-ux-pro-max-skill": {
+      "source": {
+        "source": "github",
+        "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/dietrichgebert/ponytail.git"
+      }
+    },
+    "mattpocock": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/mattpocock/skills.git"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "local-mods": {
+      "source": {
+        "source": "directory",
+        "path": "C:\\Users\\Serve\\.claude\\dev-mods"
+      }
+    }
+  },
+  "outputStyle": "Caveman",
+  "effortLevel": "high",
+  "autoUpdatesChannel": "latest",
+  "theme": "dark-ansi",
+  "remoteControlAtStartup": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/sync-setup.sh\"",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/sync-setup.sh\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude"
+          }
+        ]
+      }
+    ]
+  }
+}

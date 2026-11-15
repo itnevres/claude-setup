@@ -1,0 +1,1 @@
+{ "name": "dispatch-guards", "version": "0.1.0", "description": "Blocks Agent dispatches with no model; nudges a subagent to stop and report at 80 tool calls." }

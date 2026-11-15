@@ -6,6 +6,7 @@ import type { Tick } from '../types'
 const PANE = 'delegate-chain'
 const tick = atom({ plugin: 'delegate-chain', key: 'tick' } as const, 0 as Tick)
 const STALL_S = 60 // no heartbeat for this long = stalled (chain.py beats every 10s)
+const shownAtom = atom({ plugin: 'delegate-chain', key: 'out' } as const, '')
 const QUIET_S = 300 // worktree untouched this long, deep into a hop = worth a look
 
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m${Math.round(s % 60)}s` : `${Math.round(s)}s`)
@@ -67,7 +68,18 @@ export const register: Register = on => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     await read($, tick) // redraw on the timer
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Text, Button } = $.ui.resolve(e)
+    const shown = await read($, shownAtom)
+    const run = (label: string, flag: string) => async () => {
+      await update($, shownAtom, () => `${label}: running...`)
+      try {
+        const r = await $.process.run(['python', `${await dir($)}/chain.py`, flag])
+        await update($, shownAtom, () => `${label} (exit ${r.exitCode})
+${(r.stdout + r.stderr).trim()}`)
+      } catch (err) {
+        await update($, shownAtom, () => `${label} failed: ${String(err)}`)
+      }
+    }
     const now = await $.clock.now()
     const jobs = await lines($, 'jobs.jsonl')
     const hops = await lines($, 'hops.jsonl')
@@ -95,6 +107,12 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column">
+        <Box>
+          <Button key="stats" hotkey="s" onPress={run('Model stats', '--stats')}>Model stats</Button>
+          <Button key="test" hotkey="t" onPress={run('Self-test', '--test')}>Self-test</Button>
+          <Button key="clear" hotkey="c" onPress={async () => void (await update($, shownAtom, () => ''))}>Clear</Button>
+        </Box>
+        {shown !== '' && <Text>{shown}</Text>}
         <Text bold>Running ({jobsLive.length})</Text>
         {jobsLive.length === 0 && <Text dimColor>none</Text>}
         {jobsLive.map((j, i) => {

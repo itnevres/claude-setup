@@ -66,17 +66,6 @@ export const register: Register = on => {
     return { text: 'Delegate chain pane opened.' }
   })
 
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const { Box, Button } = $.ui.resolve(e)
-    const rest = await next(e)
-    return (
-      <Box flexDirection="column">
-        {rest}
-        <Button key="chain-open" label="Chain panel" onPress={() => $.ui.open({ id: PANE, title: 'Delegate chain' })} />
-      </Box>
-    )
-  })
-
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     await read($, tick) // redraw on the timer
     const { Box, Text, Button } = $.ui.resolve(e)

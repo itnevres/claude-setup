@@ -43,8 +43,7 @@ export const register: Register = on => {
     const tokens = u.context.tokens ?? 0
     const color =
       n >= RED_CALLS ? 'red' : n >= AMBER_CALLS || tokens >= AMBER_TOKENS ? 'yellow' : undefined
-    const { Box, Text } = $.ui.resolve(e)
-    const rest = await next(e) // keep other mods' bands (delegate-chain button)
+    const { Box, Text, Button } = $.ui.resolve(e)
     const parts = [
       `$${u.cost.usd.toFixed(2)}`,
       l && `last $${l.usd.toFixed(2)}`,
@@ -57,6 +56,7 @@ export const register: Register = on => {
         <Text color={color} dimColor={!color}>
           {parts.join(' · ')}
         </Text>
+        <Button key="chain-open" label="Chain panel" onPress={() => $.command.run({ command: 'chain' })} />
       </Box>
     )
   })

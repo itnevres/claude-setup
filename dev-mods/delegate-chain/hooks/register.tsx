@@ -55,14 +55,21 @@ async function lines($: EngineInterface, name: string): Promise<Row[]> {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'chain', description: 'Show delegate chain.py jobs in a pane' })
     $.clock.every(5000, () => void update($, tick, n => n + 1))
     return next(e)
   })
 
-  on('command.run', { command: 'chain' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Delegate chain' })
-    return { text: 'Delegate chain pane opened.' }
+  // A button, not a slash command: a press writes no transcript row, so nothing enters context.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const below = await next(e) // keep whatever another mod (session-budget) draws in the band
+    if (e.props.hasSurvey) return below
+    const { Box, Button } = $.ui.resolve(e)
+    return (
+      <Box gap={1}>
+        {below}
+        <Button key="chain" label="chain" onPress={() => void $.ui.open({ id: PANE, title: 'Delegate chain' })} />
+      </Box>
+    )
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {

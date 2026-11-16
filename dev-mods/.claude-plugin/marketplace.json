@@ -5,7 +5,7 @@
   "owner": { "name": "Serve" },
   "plugins": [
     { "name": "session-budget", "description": "Band above the prompt: cost, calls, context size, amber/red.", "source": "./session-budget" },
-    { "name": "delegate-chain", "description": "/chain pane: chain.py jobs, results, per-model success.", "source": "./delegate-chain" },
+    { "name": "delegate-chain", "description": "[ chain ] band button opens a pane: chain.py jobs, results, per-model success.", "source": "./delegate-chain" },
     { "name": "dispatch-guards", "description": "Block Agent dispatch with no model; 80-call subagent nudge.", "source": "./dispatch-guards" }
   ]
 }

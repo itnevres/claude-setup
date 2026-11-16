@@ -52,10 +52,11 @@ export const register: Register = on => {
       `${Math.round(tokens / 1000)}k ctx`,
     ].filter(Boolean)
     return (
-      <Box>
+      <Box gap={1}>
         <Text color={color} dimColor={!color}>
           {parts.join(' · ')}
         </Text>
+        {await next(e) /* keep other mods' band parts (delegate-chain's button) */}
       </Box>
     )
   })

@@ -81,6 +81,39 @@ def sh(cmd, cwd, timeout=120, **kw):
         return 124, (out.decode("utf-8", "replace") if isinstance(out, bytes) else out) + "\nTIMEOUT"
 
 
+def pid_alive(pid):
+    """Windows liveness. Never os.kill(pid, 0): on Windows that calls TerminateProcess and kills the process."""
+    import ctypes
+    from ctypes import wintypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.OpenProcess.restype = wintypes.HANDLE
+    h = k32.OpenProcess(0x1000, False, int(pid))   # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return ctypes.get_last_error() == 5   # ERROR_ACCESS_DENIED: process exists, we just cannot query it
+    try:
+        code = wintypes.DWORD()
+        return bool(k32.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259   # STILL_ACTIVE
+    finally:
+        k32.CloseHandle(h)
+
+
+def prune_running(keep):
+    """Startup: delete running/*.json whose pid is dead, whose beat is older than 2*timeout, or that is corrupt.
+    Never touches `keep` (the task this run is about to write) or a live, fresh file."""
+    if not RUN.is_dir():
+        return
+    for f in RUN.glob("*.json"):
+        if f.stem == keep:
+            continue
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+            if pid_alive(d["pid"]) and time.time() - float(d["beat"]) <= 2 * float(d["timeout"]):
+                continue
+        except (OSError, ValueError, KeyError, TypeError):
+            pass   # unreadable or corrupt: delete
+        f.unlink(missing_ok=True)
+
+
 def heartbeat(a):
     """Every 10s: who is alive, which hop, how long, and whether the worktree is changing (progress hint)."""
     RUN.mkdir(exist_ok=True)
@@ -225,6 +258,7 @@ def main():
         sys.exit("worktree is dirty: commit or stash first, so a failed hop can be stashed cleanly")
     base = git(a.worktree, "rev-parse", "HEAD")
     trail = []
+    prune_running(a.task)
 
     def job(**kw):
         with JOBS.open("a", encoding="utf-8") as f:

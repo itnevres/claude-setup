@@ -37,7 +37,7 @@ FREE = {
 CODEX = {"haiku": "luna", "sonnet": "terra", "opus": "sol", "fable": "astra"}
 
 # No bare "404": a model writing an HTTP handler would get itself marked dead.
-DEAD = re.compile(r"no longer available|unavailable for free|model not found|not a valid model|no endpoints found", re.I)
+DEAD = re.compile(r"no longer available|unavailable for free|model not found|model_not_found|not supported when using Codex|not a valid model|no endpoints found", re.I)
 # Zen's cap ("Free usage limit reached") looks account-wide; reset time unknown, so the pool rests 12h.
 CAP = re.compile(r"free usage limit|free-models-per-day|free-limit|daily limit|usage limit|try again at", re.I)
 INFRA = re.compile(r"\b429\b|rate.?limit|quota|upstream|provider reported an error|idle timeout|EPERM|Traceback", re.I)

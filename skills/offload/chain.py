@@ -29,8 +29,10 @@ OC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/ai.opencode.desktop/re
 FREE = {
     "haiku": ["opencode/glm-5.3-flash-free", "opencode/flint-40b-free",
               "openrouter/cohere/north-mini-code:free", "openrouter/inclusionai/ling-3.2-flash:free"],
-    "sonnet": ["opencode/deepseek-v4.1-flash-free", "opencode/inkling-2-small-free",
-               "openrouter/thinkingmachines/inkling-2-small:free", "openrouter/inclusionai/ling-3.2-flash:free"],
+    "sonnet": ["opencode/deepseek-v4.1-flash-free", "openrouter/baidu/ernie-5.5-flash-preview:free",
+               "opencode/inkling-2-small-free", "openrouter/thinkingmachines/inkling-2-small:free",
+               "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",   # reasoning effort high: opencode.json options
+               "openrouter/inclusionai/ling-3.2-flash:free"],
     "opus": [],   # measured 2026-10/11: free models fail Opus-tier work (10+ red tests). Straight to Codex.
     "fable": [],
 }

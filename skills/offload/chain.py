@@ -29,10 +29,15 @@ OC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/ai.opencode.desktop/re
 # Order = measured success (`--stats`); pools alternate so one cap doesn't sink the next hop.
 # 2026-11-24 reorder: ERNIE 10/17, DeepSeek Zen 10/23; dropped Inkling x2 (0/5, dead) and Ling (0/6).
 # NVIDIA GLM 5.3 Flash / DeepSeek are untested on real tasks; Nemotron Ultra 0/6 (strays outside --allow).
+# 2026-11-25 (vendor benchmarks, untested here): + Particle-1 (DeepSeek V4.1 Flash RL'd for ~45% fewer
+# tokens, same pass rate per Particle), + Nemotron 3.5 Super VL (~71% SWE-bench Verified, secondary source),
+# + Nemotron 3.5 Lightning leads haiku (51.6% SWE-bench Verified on NVIDIA's card; Flint has no score).
+# Real success excluding caps: ERNIE 10/13, DeepSeek Zen 10/16. Logs outrank vendor numbers when reordering.
 FREE = {
-    "haiku": ["opencode/glm-5.3-flash-free", "opencode/flint-40b-free",
+    "haiku": ["opencode/nemotron-3.5-lightning-free", "opencode/glm-5.3-flash-free", "opencode/flint-40b-free",
               "openrouter/cohere/north-mini-code:free", "openrouter/inclusionai/ling-3.2-flash:free"],
     "sonnet": ["openrouter/baidu/ernie-5.5-flash-preview:free", "opencode/deepseek-v4.1-flash-free",
+               "openrouter/particle-ai/particle-1:free", "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
                "nvidia/z-ai/glm-5.3-flash", "nvidia/deepseek-ai/deepseek-v4.1-flash",
                "nvidia/nvidia/nemotron-3-ultra-550b-a55b"],
     "opus": [],   # measured 2026-10/11: free models fail Opus-tier work (10+ red tests). Straight to Codex.

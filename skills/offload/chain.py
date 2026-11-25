@@ -25,14 +25,16 @@ OC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/ai.opencode.desktop/re
 
 # ROSTER. Edit here when models rotate (list: `opencode-cli models`, openrouter.ai/models?q=free).
 # OpenRouter ids must also be declared in opencode.json or OpenCode will not find them.
-# Order = measured success (`--stats`), Zen ids first (separate quota from OpenRouter).
+# nvidia/ ids use the NVIDIA key stored in OpenCode (own quota pool, ~40 RPM); no opencode.json entry needed.
+# Order = measured success (`--stats`); pools alternate so one cap doesn't sink the next hop.
+# 2026-11-24 reorder: ERNIE 10/17, DeepSeek Zen 10/23; dropped Inkling x2 (0/5, dead) and Ling (0/6).
+# NVIDIA GLM 5.3 Flash / DeepSeek are untested on real tasks; Nemotron Ultra 0/6 (strays outside --allow).
 FREE = {
     "haiku": ["opencode/glm-5.3-flash-free", "opencode/flint-40b-free",
               "openrouter/cohere/north-mini-code:free", "openrouter/inclusionai/ling-3.2-flash:free"],
-    "sonnet": ["opencode/deepseek-v4.1-flash-free", "openrouter/baidu/ernie-5.5-flash-preview:free",
-               "opencode/inkling-2-small-free", "openrouter/thinkingmachines/inkling-2-small:free",
-               "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",   # reasoning effort high: opencode.json options
-               "openrouter/inclusionai/ling-3.2-flash:free"],
+    "sonnet": ["openrouter/baidu/ernie-5.5-flash-preview:free", "opencode/deepseek-v4.1-flash-free",
+               "nvidia/z-ai/glm-5.3-flash", "nvidia/deepseek-ai/deepseek-v4.1-flash",
+               "nvidia/nvidia/nemotron-3-ultra-550b-a55b"],
     "opus": [],   # measured 2026-10/11: free models fail Opus-tier work (10+ red tests). Straight to Codex.
     "fable": [],
 }

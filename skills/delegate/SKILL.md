@@ -180,3 +180,5 @@ SDD keeps its whole loop; this skill decides **who implements and how big a task
 the lane starts. Fix rounds 1–3: rerun `chain.py` on the same worktree with the findings appended to the
 brief (`--no-free` if a Codex model wrote the code). Rounds 4–5: the Claude floor. Reviews follow §5, which
 overrides SDD's own reviewer choice. The ledger gets the hop trail and any skip reasons.
+
+Cost rules for Claude subagents (model choice, fix-round limits, report files, injected-convention rule): see [sdd-cost-discipline.md](sdd-cost-discipline.md).

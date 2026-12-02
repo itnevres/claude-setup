@@ -59,7 +59,7 @@
     "supabase@claude-plugins-official": false,
     "ui-ux-pro-max@ui-ux-pro-max-skill": false,
     "ponytail@ponytail": true,
-    "commit-commands@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": false,
     "session-budget@local-mods": true,
     "delegate-chain@local-mods": true,
     "dispatch-guards@local-mods": true

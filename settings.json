@@ -4,6 +4,7 @@
     "ENABLE_COMMIT_REVIEW": "0"
   },
   "permissions": {
+    "defaultMode": "auto",
     "allow": [
       "Bash(npm run build)",
       "Bash(npx tsc --noEmit)",

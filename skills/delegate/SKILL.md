@@ -17,7 +17,7 @@ Two facts shape the routing (measured 2026-11-13):
   Fable 5.2. A small Haiku subagent job should cost less than the orchestrator calls of one failed free hop
   (estimate from list prices).
 
-Mechanics of each tool (keys, flags, sandbox) live in the `offload` skill.
+Mechanics of each tool (keys, flags, sandbox) live in the `offload` skill. History and test status: [CHANGELOG.md](CHANGELOG.md).
 
 ## 1. Pick the tier
 
@@ -68,8 +68,6 @@ prompt tokens.
    `--verify` itself, gives one retry with the failing output, and otherwise stashes and moves on.
    `--verify` runs under cmd.exe on Windows: a plain command, no bash pipes. Untracked files count as
    changes, so the repo's `.gitignore` must cover build output (`__pycache__`, `dist`, coverage).
-   Tested 2026-11-13 on a toy repo: free lane done, Codex lane done, forced failure stashed and reported.
-   Not yet tested: the retry-with-failing-output path, and any run in a real project.
 4. When notified, read **only the last line** of the log:
    - `RESULT done` → the work is committed in the worktree. Verify (§8), then review (§5).
    - `RESULT failed` (exit 2) → every hop failed. Dispatch the tier's Claude floor with the brief and the
@@ -83,7 +81,7 @@ The roster (`FREE`, `CODEX`) lives at the top of `chain.py`; that file is the on
 A model that 404s is marked dead and skipped from then on; a pool that hits its free cap rests 12 hours
 (`chain_state.json`). Two chains may run at once in separate worktrees; more than two share the free rate limits.
 
-Running a hop by hand (OpenCode, Codex, Aider commands in `offload`) is for debugging the chain, not for
+Running a hop by hand (commands in `offload`'s opencode.md, codex.md and aider.md) is for debugging the chain, not for
 routine work.
 
 ## 4. Reading chain (summaries, sweeps, "where does X live")

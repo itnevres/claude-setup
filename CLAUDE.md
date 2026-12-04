@@ -27,3 +27,7 @@ Limits:
 ## SDD cost discipline: moved to the delegate skill
 
 Rules for subagent-driven-development dispatches (model choice, fix-round limits, report files, injected-convention rule) live in `~/.claude/skills/delegate/sdd-cost-discipline.md`. Run the `delegate` skill before any dispatch.
+
+## Usage limits: pace with the limit-pacing skill
+
+Run the `limit-pacing` skill at every clean stopping point, before any subagent dispatch, and about every 30 tool calls. It reads plan usage with `get_usage` and applies tiers: under 70% work normally; 70–85% shrink tasks and push work to `delegate`/`offload`; 85–95% offload-only; at 95% stop, run `prepare-next-session`, and schedule a one-shot resume task after the limit resets. **Why:** so work continues across limit resets without the user reminding Claude.

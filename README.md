@@ -9,7 +9,6 @@ My custom Claude Code setup. `~/.claude` is this repo (allowlist `.gitignore`), 
 | `output-styles/` | Caveman output style |
 | `skills/` | `delegate`, `offload`, `prepare-next-session` |
 | `dev-mods/` | local mod marketplace: `session-budget`, `delegate-chain`, `dispatch-guards` |
-| `docs/HANDOFF.md` | setup handoff notes |
 | `sync-setup.sh` | auto commit + push |
 
 ## Restore on a new machine

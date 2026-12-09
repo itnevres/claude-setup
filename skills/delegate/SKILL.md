@@ -10,7 +10,7 @@ the floor and the judge. The user accepts slower work in exchange for less Anthr
 
 Two facts shape the routing (measured 2026-11-13):
 
-- **A hop you drive by hand is not free.** Free hops failed about 23 of 30 times in the PokeMap ledgers
+- **A hop you drive by hand is not free.** Free hops failed about 23 of 30 times in my own project ledgers
   (rough tally; dead models, free-tier caps), and each one cost orchestrator calls at Opus/Fable prices to
   launch, check, stash and log (estimated 5–10 per hop, not measured; one 211-call session spent 35 on hops). So hops now run inside `chain.py`: one background call, zero Anthropic tokens while it walks.
 - **Haiku 5.5 costs $0.10 / $0.50 per MTok** (prompts under 100k tokens), 1/40 of Opus 5.5 and 1/80 of

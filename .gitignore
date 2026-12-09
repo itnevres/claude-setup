@@ -2,6 +2,7 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
 !/sync-setup.sh
 !/CLAUDE.md
 !/settings.json
@@ -24,3 +25,4 @@ hops.jsonl
 jobs.jsonl
 chain_state.json
 node_modules/
+skills/offload/running/

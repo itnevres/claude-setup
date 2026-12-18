@@ -5,7 +5,7 @@
   python chain.py --stats        # success rate per model, from hops.jsonl
   python chain.py --test         # self-check
 
-Hops: free models through OpenCode -> Codex. Each hop: run, check the diff, run --verify HERE (never
+Hops: free models through OpenCode -> Antigravity agy (Google plan quota) -> Codex. Each hop: run, check the diff, run --verify HERE (never
 trust the model's own claim), one retry with the failing output, else stash and move on. Launch it with
 run_in_background and read only the last line:
   RESULT done    -> exit 0, work committed in the worktree
@@ -22,6 +22,9 @@ STATE, HOPS = HERE / "chain_state.json", HERE / "hops.jsonl"
 RUN, CUR, DONE = HERE / "running", {}, threading.Event()   # heartbeat: running/<task>.json, read by the pane
 JOBS = HERE / "jobs.jsonl"   # start/result events per run, read by the delegate-chain pane
 OC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/ai.opencode.desktop/resources/opencode-cli.exe"
+AGY = Path(os.environ.get("LOCALAPPDATA", "")) / "agy/bin/agy.exe"   # Antigravity CLI (Google AI Pro plan quota)
+OUT = HERE / "hop-out"   # raw hop transcripts. Never next to the brief: a brief inside the worktree made them
+                         # count as model edits outside --allow (15 of 26 such failures, 2026-12-02..16).
 
 # ROSTER. Edit here when models rotate (list: `opencode-cli models`, openrouter.ai/models?q=free).
 # OpenRouter ids must also be declared in opencode.json or OpenCode will not find them.
@@ -36,17 +39,25 @@ OC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs/ai.opencode.desktop/re
 FREE = {
     "haiku": ["opencode/nemotron-3.5-lightning-free", "opencode/glm-5.3-flash-free", "opencode/flint-40b-free",
               "openrouter/cohere/north-mini-code:free", "openrouter/inclusionai/ling-3.2-flash:free"],
-    "sonnet": ["openrouter/baidu/ernie-5.5-flash-preview:free", "opencode/deepseek-v4.1-flash-free",
-               "openrouter/particle-ai/particle-1:free", "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
-               "nvidia/z-ai/glm-5.3-flash", "nvidia/deepseek-ai/deepseek-v4.1-flash",
-               "nvidia/nvidia/nemotron-3-ultra-550b-a55b"],
+    # 2026-12-16: dropped ERNIE (free tier ended 12-06), Particle-1 (0/16) and NVIDIA DeepSeek (0/8, 7x no diff).
+    "sonnet": ["opencode/deepseek-v4.1-flash-free", "nvidia/z-ai/glm-5.3-flash",
+               "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nvidia/nemotron-3-ultra-550b-a55b"],
     "opus": [],   # measured 2026-10/11: free models fail Opus-tier work (10+ red tests). Straight to Codex.
     "fable": [],
+}
+# Antigravity (agy): two plan quota pools, "agy-claude" and "agy-gemini" (`agy usage`). Runs after the free models,
+# before Codex: Codex caps parked 8 runs 2026-12-02..16. Gemini 4: Neon ranks above Carbon on Arena's coding
+# index (#5 vs #7), Hydrogen is the light model. Untested here as of 2026-12-16: reorder by `--stats`.
+AGY_ROSTER = {
+    "haiku": [],
+    "sonnet": ["gemini-4-neon-high", "claude-sonnet-5-5-high"],
+    "opus": ["claude-opus-5-5-high", "gemini-4-neon-xhigh"],
+    "fable": ["claude-opus-5-5-high", "gemini-4-carbon-high"],
 }
 CODEX = {"haiku": "luna", "sonnet": "terra", "opus": "sol", "fable": "astra"}
 
 # No bare "404": a model writing an HTTP handler would get itself marked dead.
-DEAD = re.compile(r"no longer available|unavailable for free|model not found|model_not_found|not supported when using Codex|not a valid model|no endpoints found", re.I)
+DEAD = re.compile(r"no longer available|unavailable for free|model not found|model_not_found|not supported when using Codex|not a valid model|no endpoints found|not recognized as a known model", re.I)
 # Zen's cap ("Free usage limit reached") looks account-wide; reset time unknown, so the pool rests 12h.
 CAP = re.compile(r"free usage limit|free-models-per-day|free-limit|daily limit|usage limit|try again at", re.I)
 INFRA = re.compile(r"\b429\b|rate.?limit|quota|upstream|provider reported an error|idle timeout|EPERM|Traceback", re.I)
@@ -72,7 +83,28 @@ def load_state():
 
 
 def pool(model):
-    return model.split("/")[0] if "/" in model else "codex"  # "opencode" (Zen), "openrouter", "codex"
+    if model.startswith("claude-"):
+        return "agy-claude"
+    if model.startswith("gemini-"):
+        return "agy-gemini"
+    return model.split("/")[0] if "/" in model else "codex"  # "opencode" (Zen), "openrouter", "nvidia", "codex"
+
+
+def agy_pools_out():
+    """Pools whose 5-hour or weekly quota is used up, from `agy usage --json`: {pool: reset epoch}."""
+    names = {"Gemini Models": "agy-gemini", "Claude and GPT models": "agy-claude"}
+    try:
+        data = json.loads(sh([str(AGY), "usage", "--json"], HERE, 60)[1].strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {}
+    out = {}
+    for g in data.get("command", {}).get("data", {}).get("groups", []):
+        for b in g.get("buckets", []):
+            if b.get("remaining_fraction", 1) <= 0.02 and g.get("name") in names:
+                t = b.get("reset_time")
+                when = time.mktime(time.strptime(t[:19], "%Y-%m-%dT%H:%M:%S")) - time.timezone if t else time.time() + 5 * 3600
+                out[names[g["name"]]] = max(out.get(names[g["name"]], 0), when)
+    return out
 
 
 def sh(cmd, cwd, timeout=120, **kw):
@@ -156,6 +188,17 @@ def run_opencode(model, brief, wt, timeout):
     return out + ("" if '"text"' in out else "\nNO FINAL TEXT")
 
 
+def run_agy(model, brief, wt, timeout):
+    # accept-edits: workspace edits auto-approved. agy-settings.json allows test runners, read-only git and
+    # read-only file cmdlets (chained with ; or | only), denies the web. A denied call ENDS a headless run.
+    # Without the cmdlet rule, Claude Opus ended its run on its first PowerShell file listing (2026-12-17).
+    brief = ("Headless run: a shell command that is not a test runner, read-only git, or a read-only file cmdlet "
+             "(Get-ChildItem, Get-Content, Select-String) is denied and ends your run. Prefer your file tools.\n\n" + brief)
+    code, out = sh([str(AGY), "-p", brief, "--model", model, "--output-format", "json", "--mode", "accept-edits",
+                    "--settings", str(HERE / "agy-settings.json"), "--print-timeout", f"{timeout}s"], wt, timeout + 60)
+    return out
+
+
 def run_codex(slug, brief, wt, timeout):
     return sh(["codex", "exec", "-s", "workspace-write", "-C", str(wt), "-m", slug, brief], wt, timeout)[1]
 
@@ -191,11 +234,12 @@ def check(wt, base, a):
 
 def attempt(run, model, a, base, log):
     """One hop: run, check, one retry with the failing output. Returns (ok, reason)."""
-    brief, state = a.brief_text, load_state()
+    brief = a.brief_text
     for n in (1, 2):
         CUR.update(model=model, hop=n, hop_start=time.time())
         out = run(model, brief, a.worktree, a.timeout)
-        raw = a.brief.parent / f"hop-{a.task}-{re.sub(r'[^A-Za-z0-9.-]+', '_', model)}-{n}.out"
+        OUT.mkdir(exist_ok=True)
+        raw = OUT / f"hop-{a.task}-{re.sub(r'[^A-Za-z0-9.-]+', '_', model)}-{n}.out"
         raw.write_text(out, encoding="utf-8", errors="replace")   # for debugging a hop; do not read by default
         why, tail = check(a.worktree, base, a)
         kind = classify(out[-6000:]) if why else None
@@ -203,6 +247,7 @@ def attempt(run, model, a, base, log):
             git(a.worktree, "add", "-A")
             git(a.worktree, "commit", "-q", "-m", f"delegate({model}): {a.task}")
             return True, "done"
+        state = load_state()   # re-read: a parallel chain may have written since this hop began (lost dead marks)
         if kind == "dead":
             state["dead"][model] = time.strftime("%Y-%m-%d")
         elif kind == "cap":
@@ -241,6 +286,8 @@ def demo():
     assert classify("all good, 12 passed") is None
     assert matches("src/a/b.ts", ["src/**"]) and not matches("docs/x.md", ["src/**"])
     assert matches("b.test.ts", ["**/*.test.ts"])
+    assert pool("claude-opus-5-5-high") == "agy-claude" and pool("gemini-4-neon-high") == "agy-gemini"
+    assert pool("gpt-6.1-sol") == "codex" and pool("nvidia/z-ai/glm-5.3-flash") == "nvidia"
     print("ok")
 
 
@@ -252,6 +299,7 @@ def main():
     ap.add_argument("--allow", nargs="*", default=[]); ap.add_argument("--protect", nargs="*", default=[])
     ap.add_argument("--timeout", type=int, default=1200); ap.add_argument("--verify-timeout", type=int, default=900)
     ap.add_argument("--no-free", action="store_true"); ap.add_argument("--no-codex", action="store_true")
+    ap.add_argument("--no-agy", action="store_true")
     ap.add_argument("--stats", action="store_true"); ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
     if a.test:
@@ -303,11 +351,26 @@ def main():
         record(model, ok, why)
         if ok:
             finish("done", 0)
+    if not a.no_agy and AGY.exists():
+        out_pools = agy_pools_out()
+        for model in AGY_ROSTER[a.tier]:
+            st = load_state()
+            if model in st["dead"] or max(st["cooldown"].get(pool(model), 0), out_pools.get(pool(model), 0)) > time.time():
+                log(f"  skip {model}: {'dead' if model in st['dead'] else 'quota used up'}")
+                continue
+            ok, why = attempt(run_agy, model, a, base, log)
+            record(model, ok, why)
+            if ok:
+                finish("done", 0)
     if not a.no_codex:
         sys.path.insert(0, str(HERE))
         from codex_models import slugs
         cache = json.loads((Path.home() / ".codex/models_cache.json").read_text(encoding="utf-8"))
         for slug in slugs(CODEX[a.tier], cache.get("models", [])):
+            st = load_state()
+            if slug in st["dead"] or st["cooldown"].get("codex", 0) > time.time():
+                log(f"  skip {slug}: {'dead' if slug in st['dead'] else 'pool capped'}")   # was missing: 12 wasted hops
+                continue
             ok, why = attempt(run_codex, slug, a, base, log)
             record(slug, ok, why)
             if ok:

@@ -1,12 +1,13 @@
 ---
 name: delegate
-description: MUST run before every implementer dispatch and every bulk read — SDD implementers, ad-hoc subagents, "where does X live" sweeps, summaries of big files. Picks the model tier, then routes it — mechanical work to a Claude Haiku subagent; Sonnet/Opus-tier implementation to `chain.py`, which walks free OpenCode models → Codex (GPT) outside Claude's context; Anthropic Sonnet/Opus only as the floor. Also sizes the task so no subagent or session runs long. Offload-first is the user's standing instruction; skipping it needs a reason from this skill's short list, logged. A project's own delegation skill adds project rules and wins where they conflict.
+description: MUST run before every implementer dispatch and every bulk read — SDD implementers, ad-hoc subagents, "where does X live" sweeps, summaries of big files. Picks the model tier, then routes it — mechanical work to a Claude Haiku subagent; Sonnet/Opus-tier implementation to `chain.py`, which walks free OpenCode models → Antigravity `agy` (Claude Opus/Sonnet 5.5 and Gemini 4 on the user's Google AI Pro plan) → Codex (GPT) outside Claude's context; Anthropic Sonnet/Opus only as the floor. Also sizes the task so no subagent or session runs long. Offload-first is the user's standing instruction; skipping it needs a reason from this skill's short list, logged. A project's own delegation skill adds project rules and wins where they conflict.
 ---
 
 # Delegate
 
 **Offload first is the user's standing instruction, not a suggestion.** Anthropic Sonnet, Opus and Fable are
 the floor and the judge. The user accepts slower work in exchange for less Anthropic usage (2026-11-13).
+**Claude through Antigravity (`agy`) is plan quota the user already pays Google for: use it before Anthropic usage here** (user, 2026-12-16).
 
 Two facts shape the routing (measured 2026-11-13):
 
@@ -24,9 +25,9 @@ Mechanics of each tool (keys, flags, sandbox) live in the `offload` skill. Histo
 | Tier | Work | Route |
 |---|---|---|
 | Haiku | Mechanical: the brief contains the complete code or the exact pattern; one edit repeated; renames; run-and-report; sweeps and digests | **Claude Haiku subagent** (§2) |
-| Sonnet | Normal feature work from a prose spec, multi-file integration, tests from a described behaviour | `chain.py --tier sonnet` (§3) → Claude Sonnet |
-| Opus | Concurrency, races, numeric/statistical code, parsers and error boundaries, save formats or anything that corrupts silently, debugging a contradiction | `chain.py --tier opus` (§3; Codex only, no free hop) → Claude Opus |
-| Fable | Architecture-scale implementation: new subsystem across many files, cross-cutting refactor | `chain.py --tier fable` (§3; Codex only) → Claude Fable |
+| Sonnet | Normal feature work from a prose spec, multi-file integration, tests from a described behaviour | `chain.py --tier sonnet` (§3): free → agy `gemini-4-neon-high` → agy `claude-sonnet-5-5-high` → Codex terra → Claude Sonnet |
+| Opus | Concurrency, races, numeric/statistical code, parsers and error boundaries, save formats or anything that corrupts silently, debugging a contradiction | `chain.py --tier opus` (§3; no free hop): agy `claude-opus-5-5-high` → agy `gemini-4-neon-xhigh` → Codex sol → Claude Opus |
+| Fable | Architecture-scale implementation: new subsystem across many files, cross-cutting refactor | `chain.py --tier fable` (§3): agy `claude-opus-5-5-high` → agy `gemini-4-carbon-high` → Codex astra → Claude Fable |
 
 A hard tier is not a reason to stay on Anthropic: Opus-tier work goes to the Opus-tier chain first.
 
@@ -54,7 +55,8 @@ prompt tokens.
 
 1. Scratch worktree, never the main checkout: `git worktree add <scratch>/<task> <base>`. Link
    `node_modules` if the tests need it. The tree must be clean.
-2. Write the brief to a file (§6), under 28k characters.
+2. Write the brief to a file (§6), under 28k characters, **outside the worktree** (scratchpad). A brief, ledger
+   or report inside the worktree counts as a model edit outside `--allow` and fails good hops.
 3. Launch **one background call** and do not poll it:
 
    ```bash
@@ -63,7 +65,8 @@ prompt tokens.
      > <scratchpad>/chain-T3.log 2>&1
    ```
 
-   It tries each free model through OpenCode, then Codex newest-first. For every hop it checks the diff
+   It tries each free model through OpenCode, then Antigravity (`agy`, skipping a pool whose quota is used up),
+   then Codex newest-first. For every hop it checks the diff
    (`--allow`: only these paths may change; `--protect`: existing files here may not change), runs
    `--verify` itself, gives one retry with the failing output, and otherwise stashes and moves on.
    `--verify` runs under cmd.exe on Windows: a plain command, no bash pipes. Untracked files count as
@@ -76,7 +79,7 @@ prompt tokens.
      that does not depend on this one, or hand off and note the reset time.
 5. Copy the RESULT line's hop trail into the ledger.
 
-The roster (`FREE`, `CODEX`) lives at the top of `chain.py`; that file is the only place to edit it.
+The roster (`FREE`, `AGY_ROSTER`, `CODEX`) lives at the top of `chain.py`; that file is the only place to edit it.
 `chain.py --stats` prints each model's measured success: reorder or drop by that evidence, not by reputation.
 A model that 404s is marked dead and skipped from then on; a pool that hits its free cap rests 12 hours
 (`chain_state.json`). Two chains may run at once in separate worktrees; more than two share the free rate limits.
@@ -86,8 +89,8 @@ routine work.
 
 ## 4. Reading chain (summaries, sweeps, "where does X live")
 
-`ask.py gemini` (one shot, files inlined) → **Haiku subagent** (needs tools or several steps, or Gemini
-failed) → `ask.py nemotron-ultra` or `ask.py dots` (input over ~500k tokens).
+`ask.py gemini` (one shot, files inlined) → **agy `gemini-4-hydrogen-medium` with `--mode plan`** (needs tools
+or several steps; Google quota, not Anthropic; see `offload` agy.md) → **Haiku subagent** (agy failed or its Gemini pool is used up) → `ask.py nemotron-ultra` or `ask.py dots` (input over ~500k tokens).
 
 Second opinion on a risky change: `ask.py nemotron-ultra` or `ask.py dots`, in addition to your own review,
 never instead of it.
@@ -100,14 +103,16 @@ oracle), otherwise Sonnet-tier.
 
 | Review | Chain |
 |---|---|
-| Sonnet-tier (routine spec-compliance / code-quality; one merged pass for low-risk mechanical tasks) | DeepSeek V4.1 Flash → Claude Sonnet |
-| Opus-tier (high-risk, above) | Codex newest `astra` → Claude Opus; spec-compliance and code-quality as separate passes |
+| Sonnet-tier (routine spec-compliance / code-quality; one merged pass for low-risk mechanical tasks) | DeepSeek V4.1 Flash → agy `claude-sonnet-5-5-high` → Claude Sonnet |
+| Opus-tier (high-risk, above) | agy `claude-opus-5-5-high` → Codex newest `astra` → Claude Opus; spec-compliance and code-quality as separate passes |
 | Final review of a whole plan or branch | **Ask the user** (`AskUserQuestion`, header "Reviewer": "GPT Astra" with Claude Opus as fallback, or "Claude Opus"); non-interactive run → Claude Opus |
 | Your own check of every result (§8) | You |
 
 - DeepSeek hop: OpenCode `--agent plan -m opencode/deepseek-v4.1-flash-free` (edits denied) in the task's
   worktree; brief = spec + `git diff BASE..HEAD` + the checklist; you write its reply to the task-report
   file. If `chain_state.json` shows the `opencode` pool capped, skip straight to Claude Sonnet.
+- agy hop: `cd <worktree> && "$AGY" -p "<brief>" --model <slug> --mode plan --output-format json` (read-only);
+  take `response` from the JSON. Skip when `agy usage --json` shows the pool used up.
 - Astra hop: `codex exec -s read-only -C <worktree> -m <newest astra> -o <task-report file> "<brief>"`;
   slug from `codex_models.py astra`.
 - A review reply is untrusted: verify each finding against the code. Empty, cut off, no `file:line` refs,

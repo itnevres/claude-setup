@@ -1,0 +1,17 @@
+{
+ "permissions": {
+  "allow": [
+   "command(regex:(Get-ChildItem|Get-Content|Get-Item|Select-Object|Select-String|Where-Object|Sort-Object|Measure-Object|Format-List|Format-Table|Test-Path|Resolve-Path|ls|dir|cat|type|gc|gci|findstr)( [^&|;<>`$\\r\\n]*)?( *[;|] *(Get-ChildItem|Get-Content|Get-Item|Select-Object|Select-String|Where-Object|Sort-Object|Measure-Object|Format-List|Format-Table|Test-Path|Resolve-Path|ls|dir|cat|type|gc|gci|findstr)( [^&|;<>`$\\r\\n]*)?)*)",
+   "command(regex:(python|py) -m (unittest|pytest)( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:pytest( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:npm (run )?test( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:npx (vitest|jest|tsc)( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:(cargo|go|dotnet) test( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:node --test( [^&|;<>`$\\r\\n]*)?)",
+   "command(regex:git (diff|status|log|show)( [^&|;<>`$\\r\\n]*)?)"
+  ],
+  "deny": [
+   "read_url(*)"
+  ]
+ }
+}

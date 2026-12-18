@@ -100,7 +100,7 @@
     "local-mods": {
       "source": {
         "source": "directory",
-        "path": "C:\\Users\\Serve\\.claude\\dev-mods"
+        "path": "C:\\Users\\Serve\\.claude\\local-mods"
       }
     }
   },

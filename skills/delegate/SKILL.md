@@ -25,9 +25,9 @@ Mechanics of each tool (keys, flags, sandbox) live in the `offload` skill. Histo
 | Tier | Work | Route |
 |---|---|---|
 | Haiku | Mechanical: the brief contains the complete code or the exact pattern; one edit repeated; renames; run-and-report; sweeps and digests | **Claude Haiku subagent** (§2) |
-| Sonnet | Normal feature work from a prose spec, multi-file integration, tests from a described behaviour | `chain.py --tier sonnet` (§3): free → agy `gemini-4-neon-high` → agy `claude-sonnet-5-5-high` → Codex terra → Claude Sonnet |
-| Opus | Concurrency, races, numeric/statistical code, parsers and error boundaries, save formats or anything that corrupts silently, debugging a contradiction | `chain.py --tier opus` (§3; no free hop): agy `claude-opus-5-5-high` → agy `gemini-4-neon-xhigh` → Codex sol → Claude Opus |
-| Fable | Architecture-scale implementation: new subsystem across many files, cross-cutting refactor | `chain.py --tier fable` (§3): agy `claude-opus-5-5-high` → agy `gemini-4-carbon-high` → Codex astra → Claude Fable |
+| Sonnet | Normal feature work from a prose spec, multi-file integration, tests from a described behaviour | `chain.py --tier sonnet` (§3): free → agy `gemini-4-neon-high` → agy newest Claude Sonnet → Codex terra → Claude Sonnet |
+| Opus | Concurrency, races, numeric/statistical code, parsers and error boundaries, save formats or anything that corrupts silently, debugging a contradiction | `chain.py --tier opus` (§3; no free hop): agy newest Claude Opus → agy `gemini-4-neon-xhigh` → Codex sol → Claude Opus |
+| Fable | Architecture-scale implementation: new subsystem across many files, cross-cutting refactor | `chain.py --tier fable` (§3): agy newest Claude Opus → agy `gemini-4-carbon-high` → Codex astra → Claude Fable |
 
 A hard tier is not a reason to stay on Anthropic: Opus-tier work goes to the Opus-tier chain first.
 
@@ -103,8 +103,8 @@ oracle), otherwise Sonnet-tier.
 
 | Review | Chain |
 |---|---|
-| Sonnet-tier (routine spec-compliance / code-quality; one merged pass for low-risk mechanical tasks) | DeepSeek V4.1 Flash → agy `claude-sonnet-5-5-high` → Claude Sonnet |
-| Opus-tier (high-risk, above) | agy `claude-opus-5-5-high` → Codex newest `astra` → Claude Opus; spec-compliance and code-quality as separate passes |
+| Sonnet-tier (routine spec-compliance / code-quality; one merged pass for low-risk mechanical tasks) | DeepSeek V4.1 Flash → agy newest Claude Sonnet → Claude Sonnet |
+| Opus-tier (high-risk, above) | agy newest Claude Opus → Codex newest `astra` → Claude Opus; spec-compliance and code-quality as separate passes |
 | Final review of a whole plan or branch | **Ask the user** (`AskUserQuestion`, header "Reviewer": "GPT Astra" with Claude Opus as fallback, or "Claude Opus"); non-interactive run → Claude Opus |
 | Your own check of every result (§8) | You |
 
@@ -112,7 +112,7 @@ oracle), otherwise Sonnet-tier.
   worktree; brief = spec + `git diff BASE..HEAD` + the checklist; you write its reply to the task-report
   file. If `chain_state.json` shows the `opencode` pool capped, skip straight to Claude Sonnet.
 - agy hop: `cd <worktree> && "$AGY" -p "<brief>" --model <slug> --mode plan --output-format json` (read-only);
-  take `response` from the JSON. Skip when `agy usage --json` shows the pool used up.
+  slug from `python -I ~/.claude/skills/offload/chain.py --agy-model <opus|sonnet>`; take `response` from the JSON. Skip when `agy usage --json` shows the pool used up.
 - Astra hop: `codex exec -s read-only -C <worktree> -m <newest astra> -o <task-report file> "<brief>"`;
   slug from `codex_models.py astra`.
 - A review reply is untrusted: verify each finding against the code. Empty, cut off, no `file:line` refs,

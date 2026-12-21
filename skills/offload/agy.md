@@ -15,6 +15,8 @@ cd <scratch worktree>                         # agy's workspace is the current f
   `gemini-4-neon-{low..xhigh}`, `gemini-4-carbon-{low,medium,high}`, `gemini-4-hydrogen-{low..xhigh}`, Orchestrator
   variants. Neon is the strongest Gemini 4 coder (Arena coding index #5; Carbon #7, Hydrogen #15). Hydrogen is the
   light, cheap one.
+- **Newest Claude is picked automatically:** `chain.py` resolves `claude-opus-*-high` / `claude-sonnet-*-high` from
+  `agy models` on every run. By hand: `python -I chain.py --agy-model <opus|sonnet>`. Gemini slugs are pinned.
 - **Quota: two pools**, each with a 5-hour and a weekly limit: Gemini models, and "Claude and GPT models".
   Check with `"$AGY" usage --json` (`command.data.groups[].buckets[].remaining_fraction`). `chain.py` skips a pool
   under 2% until its `reset_time`. Turn AI-credit overages off in agy `/config` so a used-up pool stops instead of billing.

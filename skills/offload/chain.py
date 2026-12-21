@@ -48,11 +48,14 @@ FREE = {
 # Antigravity (agy): two plan quota pools, "agy-claude" and "agy-gemini" (`agy usage`). Runs after the free models,
 # before Codex: Codex caps parked 8 runs 2026-12-02..16. Gemini 4: Neon ranks above Carbon on Arena's coding
 # index (#5 vs #7), Hydrogen is the light model. Untested here as of 2026-12-16: reorder by `--stats`.
+# "claude-<family>-*-<effort>" resolves to the newest version `agy models` lists (newest_agy). Gemini stays pinned:
+# its variants are ranked by name (Neon/Carbon/Hydrogen), not by version.
+AGY_FALLBACK = "5-5"   # used only when `agy models` cannot be read
 AGY_ROSTER = {
     "haiku": [],
-    "sonnet": ["gemini-4-neon-high", "claude-sonnet-5-5-high"],
-    "opus": ["claude-opus-5-5-high", "gemini-4-neon-xhigh"],
-    "fable": ["claude-opus-5-5-high", "gemini-4-carbon-high"],
+    "sonnet": ["gemini-4-neon-high", "claude-sonnet-*-high"],
+    "opus": ["claude-opus-*-high", "gemini-4-neon-xhigh"],
+    "fable": ["claude-opus-*-high", "gemini-4-carbon-high"],
 }
 CODEX = {"haiku": "luna", "sonnet": "terra", "opus": "sol", "fable": "astra"}
 
@@ -88,6 +91,19 @@ def pool(model):
     if model.startswith("gemini-"):
         return "agy-gemini"
     return model.split("/")[0] if "/" in model else "codex"  # "opencode" (Zen), "openrouter", "nvidia", "codex"
+
+
+def newest_agy(pattern, listing):
+    """"claude-opus-*-high" + the text of `agy models` -> newest matching slug. No "*" -> returned as is."""
+    if "*" not in pattern:
+        return pattern
+    rx = re.compile(r"(?m)^" + re.escape(pattern).replace(r"\*", r"(\d+(?:-\d+)*)") + r"(?=\s|$)")
+    found = [(tuple(int(n) for n in m.group(1).split("-")), m.group(0)) for m in rx.finditer(listing)]
+    return max(found)[1] if found else pattern.replace("*", AGY_FALLBACK)
+
+
+def agy_listing():
+    return sh([str(AGY), "models"], HERE, 60)[1]
 
 
 def agy_pools_out():
@@ -287,6 +303,12 @@ def demo():
     assert matches("src/a/b.ts", ["src/**"]) and not matches("docs/x.md", ["src/**"])
     assert matches("b.test.ts", ["**/*.test.ts"])
     assert pool("claude-opus-5-5-high") == "agy-claude" and pool("gemini-4-neon-high") == "agy-gemini"
+    ls = "claude-opus-5-5-high\tOpus\nclaude-opus-5-6-low\tx\nclaude-opus-5-6-high\tx\nclaude-sonnet-5-5-high\tx\n"
+    assert newest_agy("claude-opus-*-high", ls) == "claude-opus-5-6-high"
+    assert newest_agy("claude-opus-*-high", ls + "claude-opus-6-high\tx") == "claude-opus-6-high"
+    assert newest_agy("claude-sonnet-*-high", ls) == "claude-sonnet-5-5-high"
+    assert newest_agy("claude-opus-*-high", "error") == "claude-opus-5-5-high"
+    assert newest_agy("gemini-4-neon-high", ls) == "gemini-4-neon-high"
     assert pool("gpt-6.1-sol") == "codex" and pool("nvidia/z-ai/glm-5.3-flash") == "nvidia"
     print("ok")
 
@@ -300,8 +322,11 @@ def main():
     ap.add_argument("--timeout", type=int, default=1200); ap.add_argument("--verify-timeout", type=int, default=900)
     ap.add_argument("--no-free", action="store_true"); ap.add_argument("--no-codex", action="store_true")
     ap.add_argument("--no-agy", action="store_true")
+    ap.add_argument("--agy-model", choices=["opus", "sonnet"], help="print the newest agy slug of that family")
     ap.add_argument("--stats", action="store_true"); ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
+    if a.agy_model:
+        return print(newest_agy(f"claude-{a.agy_model}-*-high", agy_listing()))
     if a.test:
         return demo()
     if a.stats:
@@ -353,7 +378,8 @@ def main():
             finish("done", 0)
     if not a.no_agy and AGY.exists():
         out_pools = agy_pools_out()
-        for model in AGY_ROSTER[a.tier]:
+        listing = agy_listing()
+        for model in [newest_agy(m, listing) for m in AGY_ROSTER[a.tier]]:
             st = load_state()
             if model in st["dead"] or max(st["cooldown"].get(pool(model), 0), out_pools.get(pool(model), 0)) > time.time():
                 log(f"  skip {model}: {'dead' if model in st['dead'] else 'quota used up'}")

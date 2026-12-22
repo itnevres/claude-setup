@@ -32,6 +32,10 @@ Rules for subagent-driven-development dispatches (model choice, fix-round limits
 
 Challenge my assumptions; state disagreement before agreeing. **Why:** cheap anti-sycophancy (reel review #20, 2026-12-13).
 
+## Plans: short diagram, then decision cards
+
+When a plan or proposal needs my approval, show a short diagram or a numbered list of at most 6 steps. Then put each open decision to me with `AskUserQuestion`: 2–4 options, the recommended one first, one line on what each option means. Group up to 4 decisions per call. A long plan still gets written to its file; link it, don't paste it. If `AskUserQuestion` isn't available, list the decisions as numbered questions with the recommended answer first. **Why:** I have ADHD and approve faster from cards than from long markdown (reel review #220, 2026-12-21).
+
 ## Usage limits: pace with the limit-pacing skill
 
 Run the `limit-pacing` skill at every clean stopping point, before any subagent dispatch, and about every 30 tool calls. It reads plan usage with `get_usage` and applies tiers: under 70% work normally; 70–85% shrink tasks and push work to `delegate`/`offload`; 85–95% offload-only; at 95% stop, run `prepare-next-session`, and schedule a one-shot resume task after the limit resets. **Why:** so work continues across limit resets without the user reminding Claude.

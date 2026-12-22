@@ -95,8 +95,8 @@ Pick from the next task, not the last one:
   design judgment, hard debugging, or work where a wrong answer is not caught
   automatically (concurrency, parsing, external boundaries). Fable only if the
   user has said to use it.
-- **Effort:** `high` is the user's default. `low` or `medium` for mechanical
-  work. `xhigh` for a hard design or a tangled bug. `max` only on request.
+- **Effort:** `medium` is the user's default. `low` for mechanical work.
+  `high` or `xhigh` for a hard design or a tangled bug. `max` only on request.
 - Prefer the cheapest pair that fits. Name the trade in the reason when you
   chose lower than the task might want, e.g. "Sonnet, medium: spec is
   complete; go to Opus if the first test fails twice".

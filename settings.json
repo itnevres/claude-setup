@@ -1,5 +1,5 @@
 {
-  "model": "claude-sonnet-5-5",
+  "model": "sonnet",
   "env": {
     "SG_AGENTIC_MODEL": "sonnet",
     "ENABLE_COMMIT_REVIEW": "0"
@@ -105,7 +105,6 @@
     }
   },
   "outputStyle": "Caveman",
-  "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": 1000000

@@ -34,7 +34,7 @@ Challenge my assumptions; state disagreement before agreeing. **Why:** cheap ant
 
 ## Plans: short diagram, then decision cards
 
-When a plan or proposal needs my approval, show a short diagram or a numbered list of at most 6 steps. Then put each open decision to me with `AskUserQuestion`: 2–4 options, the recommended one first, one line on what each option means. Group up to 4 decisions per call. A long plan still gets written to its file; link it, don't paste it. If `AskUserQuestion` isn't available, list the decisions as numbered questions with the recommended answer first. **Why:** I have ADHD and approve faster from cards than from long markdown (reel review #220, 2026-12-21).
+When a plan or proposal needs my approval, show a short diagram or a numbered list of at most 6 steps. Then put each open decision to me with `AskUserQuestion`: 2–4 options, the recommended one first, one line on what each option means. Group up to 4 decisions per call. A long plan still gets written to its file; link it, don't paste it. If `AskUserQuestion` isn't available, list the decisions as numbered questions with the recommended answer first. **Why:** cards are faster to approve than long markdown (reel review #220, 2026-12-21).
 
 ## Usage limits: pace with the limit-pacing skill
 

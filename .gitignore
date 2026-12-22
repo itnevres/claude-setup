@@ -27,3 +27,4 @@ jobs.jsonl
 chain_state.json
 node_modules/
 skills/offload/running/
+skills/offload/hop-out/

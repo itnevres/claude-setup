@@ -58,6 +58,9 @@ unless someone writes down which it was.
 
 ## 4. Sweep the rest of docs/
 
+- **Update the plan index and status doc** (e.g. `docs/superpowers/plans/README.md`,
+  `docs/superpowers/RESUME.md`): what merged, what is left, what comes next.
+  Check against the merged PRs on the remote, not the local checkout.
 - Fixed bugs leave open-bug lists. Finished plans move to an archive/history
   folder if the project has one. Decided questions drop the options that lost.
 - Same plan in two files = two plans. Keep one home and point to it from the
@@ -114,6 +117,7 @@ It must stand alone for a capable stranger with zero context:
 
 - every number in the handoff doc re-measured this session
 - no "next task" that already shipped
+- plan index and status doc match the merged PRs
 - work committed (or no repo, and you said so)
 - prompt is in the response, in an untagged fence, with no prompt file left behind
 - the prompt's first line is the `Run with:` model and effort line
